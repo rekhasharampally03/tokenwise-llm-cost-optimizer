@@ -16,12 +16,14 @@ type Workload = {
   quality: string;
   cacheShare: number;
   batchShare: number;
+  routingShare: number;
+  useAutomaticRouting: boolean;
 };
 
 const createWorkload = (id: number): Workload => ({
   id,
   provider: "OpenAI",
-  model: "GPT-4o",
+  model: "GPT-6 Luna",
   requests: 100000,
   inputTokens: 1000,
   outputTokens: 500,
@@ -29,6 +31,8 @@ const createWorkload = (id: number): Workload => ({
   quality: "Good enough",
   cacheShare: 0,
   batchShare: 0,
+  routingShare: 0,
+  useAutomaticRouting: true,
 });
 
 export default function WorkloadsPage() {
@@ -47,7 +51,16 @@ export default function WorkloadsPage() {
 
     if (saved) {
       try {
-        setWorkloads(JSON.parse(saved));
+        const parsed = JSON.parse(saved);
+
+        setWorkloads(
+          parsed.map((workload: Workload) => ({
+            ...workload,
+            routingShare: workload.routingShare ?? 0,
+            useAutomaticRouting:
+              workload.useAutomaticRouting ?? true,
+          }))
+        );
       } catch {
         localStorage.removeItem("tokenwise-workloads");
       }
@@ -69,7 +82,7 @@ export default function WorkloadsPage() {
   function updateWorkload(
     id: number,
     field: keyof Workload,
-    value: string | number
+    value: string | number | boolean
   ) {
     setWorkloads((current) =>
       current.map((workload) =>
@@ -103,13 +116,22 @@ export default function WorkloadsPage() {
         return;
       }
 
+      console.log("Workloads submitted:", workloads);
+
       const result = analyzeWorkloads(workloads);
+
       localStorage.setItem(
         "tokenwise-results",
         JSON.stringify({
-            ...result,
-            workloads,
-        }));
+          ...result,
+          workloads,
+        })
+      );
+
+      console.log(
+        "Saved results:",
+        JSON.parse(localStorage.getItem("tokenwise-results") || "{}")
+      );
 
       router.push("/results");
     } catch (err) {
@@ -163,11 +185,7 @@ export default function WorkloadsPage() {
                   <select
                     value={workload.provider}
                     onChange={(e) =>
-                      updateWorkload(
-                        workload.id,
-                        "provider",
-                        e.target.value
-                      )
+                      updateWorkload(workload.id, "provider", e.target.value)
                     }
                     className="input-style"
                   >
@@ -189,11 +207,7 @@ export default function WorkloadsPage() {
                   <input
                     value={workload.model}
                     onChange={(e) =>
-                      updateWorkload(
-                        workload.id,
-                        "model",
-                        e.target.value
-                      )
+                      updateWorkload(workload.id, "model", e.target.value)
                     }
                     className="input-style"
                     placeholder="Enter model name"
@@ -249,11 +263,7 @@ export default function WorkloadsPage() {
                   <select
                     value={workload.quality}
                     onChange={(e) =>
-                      updateWorkload(
-                        workload.id,
-                        "quality",
-                        e.target.value
-                      )
+                      updateWorkload(workload.id, "quality", e.target.value)
                     }
                     className="input-style"
                   >
@@ -262,6 +272,38 @@ export default function WorkloadsPage() {
                     <option>Cheapest works</option>
                   </select>
                 </Field>
+
+                <Field label="Routing mode">
+                  <select
+                    value={
+                      workload.useAutomaticRouting
+                        ? "automatic"
+                        : "manual"
+                    }
+                    onChange={(e) =>
+                      updateWorkload(
+                        workload.id,
+                        "useAutomaticRouting",
+                        e.target.value === "automatic"
+                      )
+                    }
+                    className="input-style"
+                  >
+                    <option value="automatic">Automatic routing</option>
+                    <option value="manual">Manual routing</option>
+                  </select>
+                </Field>
+
+                {!workload.useAutomaticRouting && (
+                  <NumberField
+                    label="Requests suitable for a cheaper model (%)"
+                    value={workload.routingShare}
+                    onChange={(value) =>
+                      updateWorkload(workload.id, "routingShare", value)
+                    }
+                    max={100}
+                  />
+                )}
 
                 <NumberField
                   label="Repeated-prefix input share (%)"
@@ -368,9 +410,7 @@ function NumberField({
           onChange(
             Math.max(
               0,
-              max === undefined
-                ? parsed
-                : Math.min(max, parsed)
+              max === undefined ? parsed : Math.min(max, parsed)
             )
           );
         }}
