@@ -1,60 +1,43 @@
-## Day 1 — 2026-12-15
 
-Hours worked:2
-
-**Shipped today:**
-- Initialized Next.js application using TypeScript.
-- Configured Tailwind CSS.
-- Created initial TokenWise landing page.
-- Created public GitHub repository.
-- Pushed initial project code to GitHub.
-
-**Learned:**
-- Understood the basic Next.js project structure.
-- Learned how Next.js supports frontend pages and backend API routes.
-
-**Stuck on:**
-- Supabase dashboard temporarily unavailable due to scheduled maintenance.
-
-**Tomorrow:**
-- Build the workload input form.
-- Define workload and model data structures.
-- Implement local form persistence.
-
-
-
-## Day 2 – December 16, 2026
+## Day 3 – December 17–18, 2026
 
 ### Work Completed
 
-- Developed the workload input interface using Next.js, React and TypeScript.
-- Added support for entering multiple LLM workloads.
-- Added provider and model selection.
-- Implemented workload configuration for monthly requests, input tokens, output tokens, task type and quality requirements.
-- Implemented browser local storage to preserve workload inputs across page reloads.
-- Developed a basic deterministic cost calculation engine using configured model pricing.
-- Created a results dashboard displaying estimated monthly spending, total requests, total tokens and workload-wise cost breakdown.
-- Integrated Supabase and verified database connectivity.
-- Updated project documentation and README.
-
-### Technical Challenges
-
-- Resolved a Google Fonts connection issue during initial setup.
-- Fixed Supabase connection and database permission issues.
-- Debugged local storage data persistence between the workload form and results dashboard.
-- Corrected data structure handling to ensure workload details were available on the results page.
+- Implemented natural-language workload extraction using Google Gemini.
+- Added Zod schema validation for extracted workload data.
+- Added manual fallback for AI extraction.
+- Expanded the model pricing catalogue.
+- Implemented model downgrade and routing recommendations.
+- Added prompt caching and batch processing cost estimates.
+- Implemented the assumed 20% Meterline commitment discount.
+- Developed optimization breakdown and savings visualizations.
+- Integrated Supabase report persistence.
+- Implemented unique public report URLs.
+- Added public report data retrieval.
+- Implemented lead capture and Supabase storage.
+- Integrated Resend email confirmation.
+- Added API rate limiting.
+- Added estimated daily AI usage budget reservations.
+- Implemented dynamic Open Graph image generation and report metadata.
+- Added eight automated cost-engine unit tests using Vitest.
+- Verified all eight unit tests pass.
+- Verified successful Next.js production build.
 
 ### Current Status
 
-The workload input, basic cost calculation and results dashboard are working. The optimization engine and remaining MVP features are still under development.
+The core TokenWise MVP features have been implemented.
 
-### Time Spent
+Unit tests and production build have passed locally.
 
-[Enter your actual development hours here.]
+### Remaining Work
 
-### Next Steps
+- Review and finalize project documentation.
+- Push the latest changes to GitHub.
+- Configure Vercel environment variables.
+- Deploy the application.
+- Verify all features in the production environment.
+- Test public report sharing and production email delivery.
 
-- Implement model downgrade recommendations.
-- Add caching and batch processing cost calculations.
-- Develop intelligent workload routing.
-- Add optimization comparisons and savings visualization.
+### Development Time
+
+Record actual development hours before submission. Do not estimate or invent hours.

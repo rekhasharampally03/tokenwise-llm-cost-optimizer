@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -20,6 +19,8 @@ type OptimizedWorkloadResult = {
   modelDowngradeSavings: number;
   cachingSavings: number;
   batchSavings: number;
+  meterlineCommitmentSavings?: number;
+  optimizedBeforeCommitmentCost?: number;
   optimizedTotalCost: number;
 };
 
@@ -38,7 +39,7 @@ type Recommendation = {
 };
 
 type RoutingRecommendation = {
-  workloadId?: number;
+  workloadId: number;
   strategy: string;
   recommendedTier: string;
   suggestedRoutingShare: number;
@@ -67,15 +68,68 @@ type Results = {
   modelDowngradeSavings: number;
   cachingSavings: number;
   batchSavings: number;
+  meterlineCommitmentSavings?: number;
   breakdown: WorkloadResult[];
   optimizedBreakdown: OptimizedWorkloadResult[];
   workloads: Workload[];
   recommendations?: Recommendation[];
   routingRecommendations?: RoutingRecommendation[];
+  publicId?: string;
 };
+
+function formatCurrency(value: number) {
+  return `$${value.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+function SavingsBar({
+  label,
+  amount,
+  total,
+}: {
+  label: string;
+  amount: number;
+  total: number;
+}) {
+  const percentage =
+    total > 0 ? Math.max(0, (amount / total) * 100) : 0;
+
+  return (
+    <div>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm font-medium text-slate-300">
+          {label}
+        </span>
+        <span className="text-sm font-semibold text-emerald-400">
+          {formatCurrency(amount)}
+        </span>
+      </div>
+
+      <div className="h-3 overflow-hidden rounded-full bg-slate-800">
+        <div
+          className="h-full rounded-full bg-emerald-400 transition-all duration-500"
+          style={{ width: `${Math.min(100, percentage)}%` }}
+        />
+      </div>
+
+      <p className="mt-1 text-xs text-slate-500">
+        {percentage.toFixed(1)}% of total estimated savings
+      </p>
+    </div>
+  );
+}
 
 export default function ResultsPage() {
   const [results, setResults] = useState<Results | null>(null);
+  const [shareStatus, setShareStatus] = useState("");
+  const [email, setEmail] = useState("");
+  const [companyName, setCompanyName] = useState("");
+  const [role, setRole] = useState("");
+  const [spendBand, setSpendBand] = useState("");
+  const [leadStatus, setLeadStatus] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     const savedResults = localStorage.getItem("tokenwise-results");
@@ -89,10 +143,128 @@ export default function ResultsPage() {
     }
   }, []);
 
+  async function handleLeadSubmit(
+    leadType: "price_alert" | "meterline_contact"
+  ) {
+    if (!email.trim()) {
+      setLeadStatus("Please enter your email address.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setLeadStatus("");
+
+    try {
+      const response = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          companyName,
+          role,
+          spendBand,
+          publicId: results?.publicId,
+          leadType,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Submission failed.");
+      }
+
+      setLeadStatus(data.message || "Submission successful!");
+    } catch (error) {
+      setLeadStatus(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  function LeadFields({
+    simple = false,
+  }: {
+    simple?: boolean;
+  }) {
+    return (
+      <div className="mt-6 max-w-xl space-y-4">
+        <input
+          type="email"
+          required
+          placeholder="Your email address"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-white"
+        />
+
+        {!simple && (
+          <>
+            <input
+              placeholder="Company name (optional)"
+              value={companyName}
+              onChange={(e) => setCompanyName(e.target.value)}
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-white"
+            />
+
+            <input
+              placeholder="Your role (optional)"
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-white"
+            />
+
+            <select
+              value={spendBand}
+              onChange={(e) => setSpendBand(e.target.value)}
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-white"
+            >
+              <option value="">
+                Monthly AI spend (optional)
+              </option>
+              <option value="Under $1,000">Under $1,000</option>
+              <option value="$1,000 - $5,000">
+                $1,000 - $5,000
+              </option>
+              <option value="$5,000 - $10,000">
+                $5,000 - $10,000
+              </option>
+              <option value="Above $10,000">
+                Above $10,000
+              </option>
+            </select>
+          </>
+        )}
+
+        <button
+          onClick={() =>
+            handleLeadSubmit(
+              simple ? "price_alert" : "meterline_contact"
+            )
+          }
+          disabled={isSubmitting}
+          className="rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+        >
+          {isSubmitting
+            ? "Submitting..."
+            : simple
+              ? "Sign Up for Price Alerts"
+              : "Contact Meterline"}
+        </button>
+      </div>
+    );
+  }
+
   if (!results) {
     return (
       <main className="min-h-screen bg-slate-950 p-8 text-white">
-        <h1 className="text-2xl font-bold">No results found</h1>
+        <h1 className="text-2xl font-bold">
+          No results found
+        </h1>
         <p className="mt-2 text-slate-400">
           Please analyze your workloads first.
         </p>
@@ -114,8 +286,42 @@ export default function ResultsPage() {
   );
 
   const recommendations = results.recommendations ?? [];
-  const routingRecommendations = results.routingRecommendations ?? [];
+  const routingRecommendations =
+    results.routingRecommendations ?? [];
+
   const annualSavings = results.totalMonthlySavings * 12;
+
+  const meterlineSavings =
+    results.meterlineCommitmentSavings ??
+    results.optimizedBreakdown.reduce(
+      (sum, item) =>
+        sum + (item.meterlineCommitmentSavings ?? 0),
+      0
+    );
+
+  const savingsLevers = [
+    {
+      label: "Model routing / downgrade",
+      amount: results.modelDowngradeSavings,
+    },
+    {
+      label: "Prompt caching",
+      amount: results.cachingSavings,
+    },
+    {
+      label: "Batch processing",
+      amount: results.batchSavings,
+    },
+    {
+      label: "Meterline commitment assumption",
+      amount: meterlineSavings,
+    },
+  ];
+
+  const savingsTotal = savingsLevers.reduce(
+    (sum, item) => sum + item.amount,
+    0
+  );
 
   const recommendationCount = recommendations.reduce(
     (sum, item) => sum + item.alternatives.length,
@@ -134,75 +340,141 @@ export default function ResultsPage() {
         </h1>
 
         <p className="mt-3 text-slate-400">
-          Here's what your current AI workload is costing you.
+          Understand your current AI spending and identify
+          potential optimization opportunities.
         </p>
+
+        {/* Public Report Sharing */}
+        <div className="mt-6">
+          <button
+            onClick={async () => {
+              if (!results.publicId) {
+                setShareStatus(
+                  "Public report link is unavailable. Please analyze again."
+                );
+                return;
+              }
+
+              const reportUrl =
+                `${window.location.origin}/report/${results.publicId}`;
+
+              try {
+                await navigator.clipboard.writeText(reportUrl);
+                setShareStatus("Report link copied successfully!");
+              } catch {
+                setShareStatus(
+                  "Unable to copy link. Please copy the URL from your browser."
+                );
+              }
+            }}
+            className="rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-500"
+          >
+            Copy Public Report Link
+          </button>
+
+          {shareStatus && (
+            <p className="mt-2 text-sm text-emerald-400">
+              {shareStatus}
+            </p>
+          )}
+        </div>
 
         {/* Spending Overview */}
         <section className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-            <p className="text-sm text-slate-400">Current Monthly Spend</p>
+            <p className="text-sm text-slate-400">
+              Current Monthly Spend
+            </p>
             <h2 className="mt-3 text-3xl font-bold text-blue-400">
-              ${results.currentMonthlyCost.toFixed(2)}
+              {formatCurrency(results.currentMonthlyCost)}
             </h2>
           </div>
 
           <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-            <p className="text-sm text-slate-400">Optimized Monthly Spend</p>
+            <p className="text-sm text-slate-400">
+              Optimized Monthly Spend
+            </p>
             <h2 className="mt-3 text-3xl font-bold text-emerald-400">
-              ${results.optimizedMonthlyCost.toFixed(2)}
+              {formatCurrency(results.optimizedMonthlyCost)}
             </h2>
           </div>
 
           <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-            <p className="text-sm text-slate-400">Monthly Savings</p>
+            <p className="text-sm text-slate-400">
+              Monthly Savings
+            </p>
             <h2 className="mt-3 text-3xl font-bold text-emerald-400">
-              ${results.totalMonthlySavings.toFixed(2)}
+              {formatCurrency(results.totalMonthlySavings)}
             </h2>
           </div>
 
           <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-            <p className="text-sm text-slate-400">Potential Annual Savings</p>
+            <p className="text-sm text-slate-400">
+              Potential Annual Savings
+            </p>
             <h2 className="mt-3 text-3xl font-bold text-emerald-400">
-              ${annualSavings.toFixed(2)}
+              {formatCurrency(annualSavings)}
             </h2>
           </div>
         </section>
 
-        {/* Optimization Savings */}
-        <section className="mt-5 grid gap-5 sm:grid-cols-3">
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-            <p className="text-sm text-slate-400">Model Downgrade Savings</p>
-            <h2 className="mt-3 text-2xl font-bold text-emerald-400">
-              ${results.modelDowngradeSavings.toFixed(2)}
+        {/* Savings Visualization */}
+        <section className="mt-10 rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
+          <div>
+            <h2 className="text-2xl font-bold">
+              Where Your Savings Come From
             </h2>
+            <p className="mt-2 text-sm text-slate-400">
+              Estimated monthly contribution from each optimization lever.
+            </p>
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-            <p className="text-sm text-slate-400">Caching Savings</p>
-            <h2 className="mt-3 text-2xl font-bold text-emerald-400">
-              ${results.cachingSavings.toFixed(2)}
-            </h2>
+          <div className="mt-8 space-y-7">
+            {savingsLevers.map((lever) => (
+              <SavingsBar
+                key={lever.label}
+                label={lever.label}
+                amount={lever.amount}
+                total={savingsTotal}
+              />
+            ))}
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-            <p className="text-sm text-slate-400">Batch Savings</p>
-            <h2 className="mt-3 text-2xl font-bold text-emerald-400">
-              ${results.batchSavings.toFixed(2)}
-            </h2>
+          <div className="mt-8 border-t border-slate-800 pt-5">
+            <div className="flex flex-wrap justify-between gap-3">
+              <span className="font-semibold text-slate-300">
+                Total estimated monthly savings
+              </span>
+              <span className="text-xl font-bold text-emerald-400">
+                {formatCurrency(savingsTotal)}
+              </span>
+            </div>
+
+            <p className="mt-3 text-xs leading-5 text-slate-500">
+              Meterline's 20% committed-use discount is an illustrative
+              assumption, not a guaranteed contract rate. Actual savings
+              depend on eligibility, usage, provider pricing and workload
+              performance. Model alternatives are price-based estimates,
+              not verified quality equivalents.
+            </p>
           </div>
         </section>
 
         {/* Usage Overview */}
         <section className="mt-5 grid gap-5 sm:grid-cols-2">
           <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-            <p className="text-sm text-slate-400">Monthly Requests</p>
+            <p className="text-sm text-slate-400">
+              Monthly Requests
+            </p>
             <h2 className="mt-3 text-2xl font-bold">
               {totalRequests.toLocaleString()}
             </h2>
           </div>
 
           <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-            <p className="text-sm text-slate-400">Monthly Tokens</p>
+            <p className="text-sm text-slate-400">
+              Monthly Tokens
+            </p>
             <h2 className="mt-3 text-2xl font-bold">
               {totalTokens.toLocaleString()}
             </h2>
@@ -228,17 +500,24 @@ export default function ResultsPage() {
 
               <tbody>
                 {results.breakdown.map((item) => (
-                  <tr key={item.id} className="border-t border-slate-800">
+                  <tr
+                    key={item.id}
+                    className="border-t border-slate-800"
+                  >
                     <td className="p-4">
                       <p className="font-semibold">{item.model}</p>
                       <p className="text-sm text-slate-400">
                         {item.provider}
                       </p>
                     </td>
-                    <td className="p-4">${item.inputCost.toFixed(2)}</td>
-                    <td className="p-4">${item.outputCost.toFixed(2)}</td>
+                    <td className="p-4">
+                      {formatCurrency(item.inputCost)}
+                    </td>
+                    <td className="p-4">
+                      {formatCurrency(item.outputCost)}
+                    </td>
                     <td className="p-4 font-semibold text-blue-400">
-                      ${item.totalCost.toFixed(2)}
+                      {formatCurrency(item.totalCost)}
                     </td>
                   </tr>
                 ))}
@@ -247,14 +526,14 @@ export default function ResultsPage() {
           </div>
         </section>
 
-        {/* Optimized Model Selection and Routing */}
+        {/* Optimized Model Routing */}
         <section className="mt-10">
           <h2 className="text-2xl font-bold">
             Optimized Model Routing
           </h2>
 
           <p className="mt-2 text-slate-400">
-            See how TokenWise distributes your workload between models.
+            See how TokenWise estimates traffic distribution between models.
           </p>
 
           <div className="mt-5 space-y-5">
@@ -263,7 +542,10 @@ export default function ResultsPage() {
                 (w) => w.id === item.workloadId
               );
 
-              const routing = routingRecommendations[item.workloadId - 1];
+              const routing = routingRecommendations.find(
+                (recommendation) =>
+                  recommendation.workloadId === item.workloadId
+              );
 
               const routingShare = item.routingShare ?? 0;
               const originalShare = 100 - routingShare;
@@ -344,7 +626,8 @@ export default function ResultsPage() {
                     </p>
 
                     <p className="mt-1 text-sm text-slate-400">
-                      {routing?.strategy ?? "Task and quality-based routing"}
+                      {routing?.strategy ??
+                        "Task and quality-based routing"}
                     </p>
 
                     <p className="mt-3 text-sm font-semibold text-slate-300">
@@ -365,8 +648,8 @@ export default function ResultsPage() {
                   </div>
 
                   <p className="mt-4 text-sm text-emerald-400">
-                    Optimized monthly cost: $
-                    {item.optimizedTotalCost.toFixed(2)}
+                    Optimized monthly cost:{" "}
+                    {formatCurrency(item.optimizedTotalCost)}
                   </p>
                 </div>
               );
@@ -376,15 +659,14 @@ export default function ResultsPage() {
 
         {/* Model Recommendations */}
         <section className="mt-10">
-          <div>
-            <h2 className="text-2xl font-bold">
-              Model Downgrade Recommendations
-            </h2>
-            <p className="mt-2 text-slate-400">
-              Cheaper model alternatives based on your selected quality
-              requirements.
-            </p>
-          </div>
+          <h2 className="text-2xl font-bold">
+            Model Downgrade Recommendations
+          </h2>
+
+          <p className="mt-2 text-slate-400">
+            Compare lower-cost alternatives based on your selected
+            quality preference and model tier.
+          </p>
 
           {recommendationCount === 0 ? (
             <div className="mt-5 rounded-xl border border-slate-800 bg-slate-900 p-6">
@@ -434,18 +716,25 @@ export default function ResultsPage() {
                                   {alternative.model}
                                 </p>
                                 <p className="text-sm text-slate-400">
-                                  {alternative.provider} · {alternative.tier}
+                                  {alternative.provider} ·{" "}
+                                  {alternative.tier}
                                 </p>
                               </div>
 
                               <p className="font-semibold text-emerald-400">
-                                Save ${alternative.monthlySavings.toFixed(2)}/mo
+                                Save{" "}
+                                {formatCurrency(
+                                  alternative.monthlySavings
+                                )}
+                                /mo
                               </p>
                             </div>
 
                             <p className="mt-3 text-sm text-slate-300">
-                              Estimated monthly cost: $
-                              {alternative.estimatedMonthlyCost.toFixed(2)}
+                              Estimated monthly cost:{" "}
+                              {formatCurrency(
+                                alternative.estimatedMonthlyCost
+                              )}
                             </p>
                           </div>
                         )
@@ -463,6 +752,74 @@ export default function ResultsPage() {
             before switching.
           </p>
         </section>
+
+       
+{/* Lead Capture */}
+<section className="mt-12 rounded-2xl border border-slate-800 bg-slate-900 p-8">
+  <p className="text-sm font-semibold uppercase tracking-widest text-blue-400">
+    Stay Connected
+  </p>
+
+  <h2 className="mt-3 text-3xl font-bold">
+    Get AI Cost Optimization Updates
+  </h2>
+
+  <p className="mt-3 text-slate-400">
+    Share your email to receive your lead confirmation and
+    updates about AI cost optimization opportunities.
+  </p>
+
+  <div className="mt-6 max-w-xl space-y-4">
+    <input
+      type="email"
+      required
+      placeholder="Your email address"
+      value={email}
+      onChange={(e) => setEmail(e.target.value)}
+      className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-white"
+    />
+
+    <input
+      placeholder="Company name (optional)"
+      value={companyName}
+      onChange={(e) => setCompanyName(e.target.value)}
+      className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-white"
+    />
+
+    <input
+      placeholder="Your role (optional)"
+      value={role}
+      onChange={(e) => setRole(e.target.value)}
+      className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-white"
+    />
+
+    <select
+      value={spendBand}
+      onChange={(e) => setSpendBand(e.target.value)}
+      className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-white"
+    >
+      <option value="">Monthly AI spend (optional)</option>
+      <option value="Under $1,000">Under $1,000</option>
+      <option value="$1,000 - $5,000">$1,000 - $5,000</option>
+      <option value="$5,000 - $10,000">$5,000 - $10,000</option>
+      <option value="Above $10,000">Above $10,000</option>
+    </select>
+
+    <button
+      onClick={() => handleLeadSubmit("meterline_contact")}
+      disabled={isSubmitting}
+      className="rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+    >
+      {isSubmitting ? "Submitting..." : "Submit"}
+    </button>
+
+    {leadStatus && (
+      <p className="text-sm text-emerald-400">
+        {leadStatus}
+      </p>
+    )}
+  </div>
+</section>
       </div>
     </main>
   );

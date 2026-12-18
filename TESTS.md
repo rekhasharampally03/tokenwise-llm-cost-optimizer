@@ -1,113 +1,125 @@
+
 # TokenWise – Testing Documentation
 
 ## 1. Testing Overview
 
-Testing is performed to verify workload input, data persistence, cost calculation, results display and database connectivity.
+TokenWise uses manual functional testing, automated unit testing, and production-build verification.
 
-The current testing process includes manual functional testing and verification of application behavior.
+Automated unit tests are implemented using Vitest.
 
-## 2. Manual Test Cases
+## 2. Automated Test Setup
 
-| Test ID | Test Scenario | Expected Result | Status |
-|---|---|---|---|
-| TC-01 | Open the landing page | Landing page loads successfully | Passed |
-| TC-02 | Open workload input page | Workload form is displayed | Passed |
-| TC-03 | Add another workload | A new workload form is added | Implemented |
-| TC-04 | Remove a workload | Selected workload is removed | Implemented |
-| TC-05 | Enter workload details | Input values update correctly | Passed |
-| TC-06 | Reload the workload page | Previously saved workloads are restored | Passed |
-| TC-07 | Analyze a valid GPT-4o workload | Cost calculation completes | Passed |
-| TC-08 | Navigate to results | Results dashboard displays calculated data | Passed |
-| TC-09 | Verify monthly cost | Dashboard displays the calculated cost | Passed |
-| TC-10 | Verify database connectivity | Health endpoint returns connected status | Passed |
+Testing framework: Vitest 3.2.7
 
-## 3. Cost Calculation Verification
+Test location:
 
-A sample workload was used to verify the current cost calculation.
+`tests/cost-engine.test.ts`
 
-**Test input:**
+Run all unit tests:
 
-- Provider: OpenAI
-- Model: GPT-4o
-- Monthly requests: 100,000
-- Average input tokens: 1,000
-- Average output tokens: 500
-- Input price configured: $2.50 per million tokens
-- Output price configured: $10.00 per million tokens
-
-**Expected calculation:**
-
-Total input tokens:
-
-100,000 × 1,000 = 100,000,000
-
-Total output tokens:
-
-100,000 × 500 = 50,000,000
-
-Input cost:
-
-100 × $2.50 = $250
-
-Output cost:
-
-50 × $10.00 = $500
-
-Total estimated monthly cost:
-
-**$250 + $500 = $750**
-
-**Observed result:** $750
-
-The observed result matches the expected calculation using the configured pricing values.
-
-## 4. Database Connectivity Test
-
-A health-check API endpoint was implemented to verify Supabase connectivity.
-
-Endpoint:
-
-`GET /api/health`
-
-Expected response:
-
-```json
-{
-  "status": "connected"
-}
+```bash
+npm test
 ```
 
-Observed result: Database connection verified successfully.
+## 3. Automated Test Cases
 
-## 5. Current Test Coverage
+| Test | Description | Expected Result |
+|---|---|---|
+| TC-01 | Input and output token cost calculation | Correct calculated costs |
+| TC-02 | No caching or batch optimization | No optimization savings |
+| TC-03 | Prompt caching | Savings when supported by pricing |
+| TC-04 | Batch processing | Savings when supported by pricing |
+| TC-05 | Frontier-quality workload | No model downgrade recommendation |
+| TC-06 | Meterline commitment discount | 20% of post-optimization cost |
+| TC-07 | Savings consistency | Total savings match optimization levers |
+| TC-08 | Empty workload list | Zero costs and savings |
 
-The tests above are primarily manual functional checks.
+## 4. Latest Automated Test Results
 
-Automated unit testing and integration testing are planned.
+Test execution date: December 18, 2026
 
-Future automated tests will cover:
+Command:
 
-- Input validation and invalid workloads.
-- Multiple workload cost calculations.
-- Unknown model pricing.
-- Model downgrade calculations.
-- Caching and batch optimization.
-- Prevention of double-counted savings.
-- AI-generated workload schema validation.
+```bash
+npm test
+```
 
-## 6. Known Limitations
+Result:
 
-- The cost engine currently supports only models present in the configured pricing data.
-- Pricing values require verification against official provider sources.
-- Optimization recommendations are not implemented yet.
-- Automated test coverage is not yet established.
-- Report persistence and lead capture are pending.
+- Test files: 1 passed
+- Tests: 8 passed
+- Tests failed: 0
+- Duration: approximately 514 ms
 
-## 7. Future Testing Improvements
+All eight cost-engine unit tests passed.
 
-- Add Vitest for automated unit testing.
-- Test cost calculations across different workloads.
+## 5. Production Build Verification
+
+Command:
+
+```bash
+npm run build
+```
+
+Result:
+
+- Next.js compilation successful.
+- TypeScript validation successful.
+- Static page generation successful.
+- Production build completed successfully.
+
+The following application routes were included in the build:
+
+- `/`
+- `/workloads`
+- `/results`
+- `/api/health`
+- `/api/intake`
+- `/api/leads`
+- `/api/reports`
+- `/api/reports/[publicId]`
+- `/report/[publicId]`
+- `/report/[publicId]/opengraph-image`
+
+## 6. Manual Functional Verification
+
+The following features have been exercised during development:
+
+| Feature | Verification |
+|---|---|
+| Landing page | Loaded successfully |
+| Workload input | Implemented and exercised |
+| Multiple workloads | Implemented |
+| Local persistence | Implemented |
+| AI workload extraction | Tested successfully |
+| Supabase health check | Connected successfully |
+| Report persistence | Report row saved |
+| Public report | Opened in an incognito session |
+| Lead capture | Submission tested |
+| Email confirmation | Receipt confirmed during testing |
+| Dynamic report metadata | Production build successful |
+| Dynamic OG image route | Production build successful |
+
+These checks are development verification, not a substitute for full production acceptance testing.
+
+## 7. Known Testing Gaps
+
+The following require further verification:
+
+- Invalid and malicious API input testing.
+- Concurrent rate-limit testing.
+- Actual Gemini daily billing measurement.
+- Production email delivery to arbitrary recipients.
+- Production Open Graph preview in social platforms.
+- Public report behavior under invalid identifiers.
+- End-to-end browser testing.
+- Deployment and production environment verification.
+
+## 8. Future Testing Improvements
+
 - Add API integration tests.
-- Test invalid and incomplete user inputs.
-- Verify optimization calculations against independently calculated expected values.
-- Test database report persistence and public report access.
+- Add database integration tests.
+- Add end-to-end browser tests.
+- Add validation boundary tests.
+- Add performance and load testing.
+- Add production monitoring.

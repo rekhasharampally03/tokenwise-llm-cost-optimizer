@@ -1,66 +1,81 @@
+
 # Model Tiers and Selection Strategy
 
 ## 1. Purpose
 
-TokenWise groups language models into three practical tiers to identify cost-saving alternatives while respecting workload quality requirements.
+TokenWise groups supported language models into three practical cost tiers.
 
-The tiers are recommendations for workload optimization, not universal rankings. Actual suitability depends on the task, prompt, output quality, latency, and benchmark results.
+The purpose is to identify potentially cheaper alternatives while considering workload type and required quality.
+
+These classifications are heuristic recommendations, not benchmark-certified quality rankings.
 
 ## 2. Model Tiers
 
 | Tier | Description | Typical Workloads |
 |---|---|---|
-| Small | Lower-cost models optimized for speed and high-volume tasks | Classification, extraction, simple chat, routing |
-| Mid-tier | Balanced models offering a combination of quality, speed, and cost | Summarization, general chat, RAG, moderate coding |
-| Flagship | Higher-capability models for complex reasoning and demanding tasks | Complex coding, advanced reasoning, multi-step agents |
+| Small | Lower-cost models for simpler, high-volume workloads | Classification, extraction, simple chat |
+| Mid-tier | Balance of cost, speed, and capability | Summarization, general chat, RAG |
+| Flagship | Higher-capability models for demanding workloads | Complex coding, advanced reasoning, agents |
 
-## 3. Provider Model Mapping
+## 3. Supported Providers
 
-Model availability and pricing must be verified against official provider documentation before inclusion in the pricing catalogue.
+The pricing catalogue in `lib/pricing.ts` contains models from:
 
-| Provider | Small Tier | Mid-tier | Flagship |
-|---|---|---|---|
-| OpenAI | GPT-6 Luna | GPT-6.1 Terra | GPT-6.2 Sol / GPT-6.3 Astra |
-| Anthropic | Claude Haiku 5.5 | Claude Sonnet 5.5 | Claude Opus 5.5 |
-| Google Gemini | To be verified | To be verified | To be verified |
-| Mistral | To be verified | To be verified | To be verified |
-| DeepSeek | To be verified | To be verified | To be verified |
-| Groq / Together AI | Hosted open-weight models to be verified | Hosted open-weight models to be verified | Hosted open-weight models to be verified |
+- OpenAI
+- Anthropic
+- Google Gemini
+- Mistral
+- DeepSeek
+- Groq
+- Together AI
+
+The exact supported model names and prices are maintained in the pricing catalogue rather than duplicated here.
 
 ## 4. Workload-Based Recommendations
 
-| Workload Type | Preferred Tier | Reason |
-|---|---|---|
-| Classification / Extraction | Small | Usually follows structured instructions |
-| Simple Chat | Small or Mid-tier | Depends on response complexity |
-| Summarization | Small or Mid-tier | Depends on document complexity |
-| Code Generation | Mid-tier or Flagship | Complex coding requires stronger capabilities |
-| RAG / Q&A | Small or Mid-tier | Depends on retrieval quality and reasoning needs |
-| Agentic / Multi-step | Mid-tier or Flagship | Complex tasks may require stronger reasoning |
+| Workload | Recommendation |
+|---|---|
+| Classification / Extraction | Small models may be sufficient |
+| Simple Chat | Small or Mid-tier |
+| Summarization | Small or Mid-tier |
+| Code Generation | Mid-tier or Flagship |
+| RAG / Q&A | Small or Mid-tier, depending on complexity |
+| Agentic / Multi-step | Mid-tier or Flagship |
 
-## 5. Quality Constraints
+## 5. Quality Requirements
 
-TokenWise follows these rules when recommending alternatives:
+TokenWise supports three quality preferences:
 
-- **Must stay frontier:** Do not recommend downgrading to a lower tier.
-- **Good enough:** Consider lower-cost models when the workload is suitable.
-- **Cheapest works:** Prioritize the lowest-cost eligible model, subject to provider support and task requirements.
+### Must stay frontier
 
-A cheaper model is not automatically an acceptable replacement. Recommendations should be validated against the application's quality requirements.
+The current model is retained. Automatic model downgrade is disabled.
 
-## 6. Evidence and Limitations
+### Good enough
 
-Model classifications are based on provider descriptions, published capabilities, and intended use cases.
+Mid-tier alternatives are considered.
 
-Official documentation:
+### Cheapest works
 
-- OpenAI: https://developers.openai.com/api/docs/pricing
-- Anthropic: https://platform.claude.com/docs/en/about-claude/pricing
-- Google Gemini: https://ai.google.dev/gemini-api/docs/pricing
-- Mistral: https://docs.mistral.ai/inference/pricing
-- DeepSeek: https://api-docs.deepseek.com/quick_start/pricing/
-- Groq: https://console.groq.com/docs/models
+Small-tier alternatives are considered where available.
 
-This classification is an initial recommendation framework. It will be refined as model pricing, availability, and benchmark evidence are verified.
+## 6. Routing Strategy
 
-Last reviewed: December 17, 2026.
+The current routing recommendation uses task type and quality preference to estimate the percentage of requests that may be suitable for lower-cost models.
+
+The user can select automatic routing or provide a manual routing percentage.
+
+The cost engine compares configured prices and selects the cheapest eligible candidate within the recommended tier.
+
+## 7. Important Limitations
+
+- Model tiers are heuristic classifications.
+- Price does not establish output quality.
+- No universal benchmark proves that a recommended alternative is equivalent to the original model.
+- Users should evaluate alternatives against their own prompts and quality requirements.
+- Provider model availability and pricing may change.
+
+## 8. Sources
+
+Use the official provider documentation listed in `PRICING_SOURCES.md` to verify model availability and pricing.
+
+Last reviewed: December 18, 2026.

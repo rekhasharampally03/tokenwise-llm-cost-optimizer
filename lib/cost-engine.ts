@@ -18,6 +18,8 @@ export type Workload = {
 
 type Pricing = (typeof modelPrices)[number];
 
+const METERLINE_COMMITMENT_DISCOUNT = 0.20;
+
 function findModel(provider: string, model: string) {
   return modelPrices.find(
     (item) =>
@@ -42,11 +44,16 @@ export function calculateModelCost(
   const batchShare =
     Math.min(100, Math.max(0, workload.batchShare)) / 100;
 
+  // Apply caching to the selected share of input tokens.
   const cachedInputTokens =
     pricing.cachedInputPerMillion !== undefined
       ? totalInputTokens * cacheShare
       : 0;
 
+  const nonCachedInputTokens =
+    totalInputTokens - cachedInputTokens;
+
+  // Standard costs before optimization.
   const standardInputCost =
     (totalInputTokens / 1_000_000) *
     pricing.inputPerMillion;
@@ -55,24 +62,43 @@ export function calculateModelCost(
     (totalOutputTokens / 1_000_000) *
     pricing.outputPerMillion;
 
+  // Savings from cached input tokens.
   const cachingSavings =
     (cachedInputTokens / 1_000_000) *
-    (pricing.inputPerMillion -
-      (pricing.cachedInputPerMillion ?? pricing.inputPerMillion));
+    Math.max(
+      0,
+      pricing.inputPerMillion -
+        (pricing.cachedInputPerMillion ?? pricing.inputPerMillion)
+    );
 
-  const nonCachedInputCost =
-    ((totalInputTokens - cachedInputTokens) / 1_000_000) *
-    pricing.inputPerMillion;
+  // Batch applies only to non-cached input tokens.
+  const batchInputTokens =
+    nonCachedInputTokens * batchShare;
 
-  const batchDiscount = Math.min(
-    1,
-    Math.max(0, pricing.batchDiscount ?? 0)
-  );
+  const batchOutputTokens =
+    totalOutputTokens * batchShare;
+
+  // Use actual batch rates instead of a generic discount.
+  const batchInputSavings =
+    pricing.batchInputPerMillion !== undefined
+      ? (batchInputTokens / 1_000_000) *
+        Math.max(
+          0,
+          pricing.inputPerMillion - pricing.batchInputPerMillion
+        )
+      : 0;
+
+  const batchOutputSavings =
+    pricing.batchOutputPerMillion !== undefined
+      ? (batchOutputTokens / 1_000_000) *
+        Math.max(
+          0,
+          pricing.outputPerMillion - pricing.batchOutputPerMillion
+        )
+      : 0;
 
   const batchSavings =
-    (nonCachedInputCost + outputCost) *
-    batchShare *
-    batchDiscount;
+    batchInputSavings + batchOutputSavings;
 
   const totalCost = standardInputCost + outputCost;
 
@@ -109,7 +135,6 @@ export function calculateWorkloadCost(workload: Workload) {
   };
 }
 
-
 export function recommendModelRouting(workload: Workload) {
   let recommendedTier: "Small" | "Mid-tier" | "Flagship";
   let suggestedRoutingShare = 0;
@@ -118,7 +143,8 @@ export function recommendModelRouting(workload: Workload) {
   if (workload.quality === "Must stay frontier") {
     recommendedTier = "Flagship";
     suggestedRoutingShare = 0;
-    reason = "Frontier quality is required, so requests should stay on the current model.";
+    reason =
+      "Frontier quality is required, so requests should stay on the current model.";
   } else {
     recommendedTier =
       workload.quality === "Cheapest works" ? "Small" : "Mid-tier";
@@ -127,37 +153,43 @@ export function recommendModelRouting(workload: Workload) {
       case "Classification / Extraction":
         suggestedRoutingShare =
           workload.quality === "Cheapest works" ? 100 : 80;
-        reason = "Classification and extraction tasks can often use smaller models.";
+        reason =
+          "Classification and extraction tasks can often use smaller models.";
         break;
 
       case "Summarization":
         suggestedRoutingShare =
           workload.quality === "Cheapest works" ? 90 : 70;
-        reason = "Many summarization requests can be handled by lower-cost models.";
+        reason =
+          "Many summarization requests can be handled by lower-cost models.";
         break;
 
       case "Chat":
       case "RAG / Q&A":
         suggestedRoutingShare =
           workload.quality === "Cheapest works" ? 80 : 50;
-        reason = "A portion of requests may be suitable for lower-cost models.";
+        reason =
+          "A portion of requests may be suitable for lower-cost models.";
         break;
 
       case "Code Generation":
         suggestedRoutingShare =
           workload.quality === "Cheapest works" ? 60 : 30;
-        reason = "Some code-generation requests may be handled by smaller models.";
+        reason =
+          "Some code-generation requests may be handled by smaller models.";
         break;
 
       case "Agentic / Multi-step":
         suggestedRoutingShare =
           workload.quality === "Cheapest works" ? 40 : 20;
-        reason = "Complex multi-step tasks need more cautious model routing.";
+        reason =
+          "Complex multi-step tasks need more cautious model routing.";
         break;
 
       default:
         suggestedRoutingShare = 0;
-        reason = "No routing recommendation is available for this task.";
+        reason =
+          "No routing recommendation is available for this task.";
     }
   }
 
@@ -168,7 +200,6 @@ export function recommendModelRouting(workload: Workload) {
     reason,
   };
 }
-
 
 function selectOptimizedModel(
   workload: Workload,
@@ -259,7 +290,6 @@ export function recommendCheaperModels(workload: Workload) {
     );
 }
 
-
 function scaleWorkload(
   workload: Workload,
   share: number
@@ -269,19 +299,21 @@ function scaleWorkload(
     requests: workload.requests * share,
   };
 }
+
 export function analyzeWorkloads(workloads: Workload[]) {
   const breakdown = workloads.map(calculateWorkloadCost);
 
   const routingRecommendations = workloads.map((workload) => {
-  const recommendation = recommendModelRouting(workload);
+    const recommendation = recommendModelRouting(workload);
 
-  return {
-    ...recommendation,
-    suggestedRoutingShare: workload.useAutomaticRouting
-      ? recommendation.suggestedRoutingShare
-      : workload.routingShare,
-  };
-});
+    return {
+      workloadId: workload.id,
+      ...recommendation,
+      suggestedRoutingShare: workload.useAutomaticRouting
+        ? recommendation.suggestedRoutingShare
+        : workload.routingShare,
+    };
+  });
 
   const optimizedBreakdown = workloads.map((workload, index) => {
     const currentPricing = findModel(
@@ -302,15 +334,15 @@ export function analyzeWorkloads(workloads: Workload[]) {
 
     // Frontier workloads cannot be downgraded.
     const routingShare =
-  workload.quality === "Must stay frontier"
-    ? 0
-    : Math.min(
-        100,
-        Math.max(
-          0,
-          routingRecommendations[index].suggestedRoutingShare
-        )
-      ) / 100;
+      workload.quality === "Must stay frontier"
+        ? 0
+        : Math.min(
+            100,
+            Math.max(
+              0,
+              routingRecommendations[index].suggestedRoutingShare
+            )
+          ) / 100;
 
     // Split requests between the original and cheaper models.
     const originalWorkload = scaleWorkload(
@@ -347,24 +379,41 @@ export function analyzeWorkloads(workloads: Workload[]) {
     const baselineBlendedCost =
       originalCost.totalCost + routedCost.totalCost;
 
+    // Model downgrade savings are calculated before caching and batch.
+    const modelDowngradeSavings = Math.max(
+      0,
+      currentFullCost.totalCost - baselineBlendedCost
+    );
+
+    const cachingSavings =
+      originalCost.cachingSavings +
+      routedCost.cachingSavings;
+
+    const batchSavings =
+      originalCost.batchSavings +
+      routedCost.batchSavings;
+
+    // Apply Meterline's assumed 20% commitment discount
+    // only after model routing, caching, and batch optimization.
+    const meterlineCommitmentSavings =
+      combinedOptimizedCost * METERLINE_COMMITMENT_DISCOUNT;
+
+    const optimizedTotalCost =
+      Math.max(0, combinedOptimizedCost - meterlineCommitmentSavings);
+
     return {
       workloadId: workload.id,
       selectedProvider: selectedPricing.provider,
       selectedModel: selectedPricing.model,
       routingShare: routingShare * 100,
 
-      modelDowngradeSavings:
-        currentFullCost.totalCost - baselineBlendedCost,
+      modelDowngradeSavings,
+      cachingSavings,
+      batchSavings,
+      meterlineCommitmentSavings,
 
-      cachingSavings:
-        originalCost.cachingSavings +
-        routedCost.cachingSavings,
-
-      batchSavings:
-        originalCost.batchSavings +
-        routedCost.batchSavings,
-
-      optimizedTotalCost: combinedOptimizedCost,
+      optimizedBeforeCommitmentCost: combinedOptimizedCost,
+      optimizedTotalCost,
     };
   });
 
@@ -388,6 +437,12 @@ export function analyzeWorkloads(workloads: Workload[]) {
     0
   );
 
+  const meterlineCommitmentSavings =
+    optimizedBreakdown.reduce(
+      (total, item) => total + item.meterlineCommitmentSavings,
+      0
+    );
+
   const optimizedMonthlyCost = optimizedBreakdown.reduce(
     (total, item) => total + item.optimizedTotalCost,
     0
@@ -406,6 +461,7 @@ export function analyzeWorkloads(workloads: Workload[]) {
     modelDowngradeSavings,
     cachingSavings,
     batchSavings,
+    meterlineCommitmentSavings,
     optimizedMonthlyCost,
     totalMonthlySavings:
       currentMonthlyCost - optimizedMonthlyCost,

@@ -1,60 +1,51 @@
+
 # TokenWise – LLM Cost Optimizer
 
 **Stop overpaying for AI. Optimize your LLM costs.**
 
-TokenWise is a web application designed to help businesses understand their Large Language Model (LLM) spending and identify opportunities to reduce costs without unnecessarily compromising output quality.
+TokenWise helps businesses understand their LLM API spending and estimate potential savings through model selection, intelligent routing, prompt caching, batch processing, and committed-use optimization assumptions.
 
-Users can enter their AI workloads, analyze estimated monthly spending, and view a breakdown of their current LLM costs.
+## Problem
 
-## Problem Statement
+Businesses often use expensive models for workloads that may be handled by more affordable alternatives. Without workload-level visibility, unnecessary LLM spending can increase as application usage grows.
 
-Businesses often use expensive frontier LLMs for tasks that could potentially be handled by smaller, more affordable models. This can lead to unnecessary API expenses as usage grows.
+TokenWise provides a workload-based cost analysis and optimization approach.
 
-TokenWise aims to make LLM spending more transparent and help teams identify cost optimization opportunities.
+## Features
 
-## Current Features
-
-- **Multiple Workload Input:** Add and manage multiple LLM workloads.
-- **Provider Selection:** Select providers such as OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, Groq and Together AI.
-- **Workload Configuration:** Specify model, monthly requests, average input/output tokens, task type and quality requirements.
-- **Local Persistence:** Preserve workload inputs across browser reloads using localStorage.
-- **Cost Calculation:** Calculate estimated monthly input and output token costs using configured model pricing.
-- **Results Dashboard:** View estimated monthly spending, request volume, token volume and workload-wise cost breakdown.
-- **Database Foundation:** Supabase integration with initial reports and leads tables.
+- Multiple LLM workload management.
+- Support for multiple model providers.
+- Plain-English workload extraction using Google Gemini.
+- Manual workload entry and editing.
+- Persistent workload inputs using localStorage.
+- Deterministic token cost calculations.
+- Model routing recommendations based on task and quality requirements.
+- Prompt caching and batch processing estimates.
+- Assumed 20% Meterline commitment discount.
+- Monthly and annual savings estimates.
+- Optimization breakdown and model comparisons.
+- Supabase-backed report storage.
+- Unique public report links.
+- Dynamic Open Graph report images and metadata.
+- Lead capture with Supabase storage.
+- Email confirmation using Resend.
+- API rate limiting and estimated daily AI budget reservations.
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Next.js | Full-stack web application framework |
+| Next.js 16 | Full-stack framework |
 | React | User interface |
-| TypeScript | Type-safe development |
+| TypeScript | Application logic |
 | Tailwind CSS | Styling |
-| Supabase | Database and backend foundation |
-| Git & GitHub | Version control |
-
-## Current Implementation Status
-
-The project is being developed incrementally.
-
-**Implemented**
-- Application foundation and landing page
-- Workload input interface
-- Multiple workload management
-- Browser-based workload persistence
-- Basic deterministic cost calculation
-- Results dashboard
-- Supabase connectivity
-
-**Planned**
-- Plain-English workload intake using an LLM
-- Model downgrade recommendations
-- Prompt caching and batch processing optimization
-- Intelligent model routing
-- Savings comparison and visualization
-- Email-based report saving
-- Public shareable reports
-- Rate limiting and API usage protection
+| Supabase | PostgreSQL database |
+| Google Gemini | Natural-language extraction |
+| Zod | Schema validation |
+| Resend | Email delivery |
+| Recharts | Data visualization |
+| Vitest | Unit testing |
+| Vercel | Deployment target |
 
 ## Getting Started
 
@@ -63,16 +54,19 @@ The project is being developed incrementally.
 - Node.js
 - npm
 - Git
+- Supabase account
+- Google Gemini API key
+- Resend account
 
 ### Installation
 
 Clone the repository:
 
 ```bash
-git clone https://github.com/rekhasharampally03/tokenwise-llm-cost-optimizer
+git clone https://github.com/rekhasharampally03/tokenwise-llm-cost-optimizer.git
 ```
 
-Navigate to the project directory:
+Navigate into the project:
 
 ```bash
 cd tokenwise1
@@ -84,60 +78,129 @@ Install dependencies:
 npm install
 ```
 
-Create a `.env.local` file in the project root and configure the required environment variables. Refer to `.env.example`.
+### Environment Variables
 
-Start the development server:
+Create `.env.local` in the project root.
+
+Use `.env.example` as a reference.
+
+Required variables:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+GEMINI_API_KEY=
+RESEND_API_KEY=
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
+
+If your application uses `RATE_LIMIT_SALT`, configure that server-side variable as well.
+
+Never commit `.env.local` or expose service-role credentials.
+
+### Run Locally
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open:
 
-## Project Structure
+http://localhost:3000
+
+### Run Tests
+
+```bash
+npm test
+```
+
+### Production Build
+
+```bash
+npm run build
+```
+
+## Application Structure
 
 ```text
 tokenwise1/
 ├── app/
 │   ├── api/
-│   │   └── health/
-│   ├── workloads/
+│   │   ├── health/
+│   │   ├── intake/
+│   │   ├── leads/
+│   │   └── reports/
+│   ├── report/
+│   │   └── [publicId]/
 │   ├── results/
+│   ├── workloads/
 │   ├── layout.tsx
 │   └── page.tsx
 ├── lib/
 │   ├── cost-engine.ts
 │   ├── pricing.ts
+│   ├── email.ts
 │   └── supabase/
-│       └── server.ts
+├── tests/
+│   └── cost-engine.test.ts
 ├── public/
 ├── .env.example
-├── README.md
+├── ARCHITECTURE.md
+├── MODEL_TIERS.md
+├── PRICING_SOURCES.md
+├── PROMPTS.md
 └── package.json
 ```
 
-## Cost Calculation
+## Cost Optimization Approach
 
-The current cost engine estimates monthly spending using:
+TokenWise estimates savings using four optimization levers:
 
-- Monthly API request volume
-- Average input tokens per request
-- Average output tokens per request
-- Configured input and output prices per million tokens
+1. **Model routing:** Route eligible workloads to lower-cost models.
+2. **Prompt caching:** Estimate savings on eligible repeated input tokens.
+3. **Batch processing:** Estimate savings on eligible batch requests.
+4. **Committed-use assumption:** Model a 20% additional discount for the Meterline scenario.
 
-The calculation is deterministic for a given workload and pricing configuration. Pricing data should be verified against official provider sources and updated with a documented verification date.
+The results are estimates, not guaranteed production savings.
+
+## Pricing
+
+Model prices are maintained separately in `lib/pricing.ts`.
+
+Refer to `PRICING_SOURCES.md` for provider documentation, assumptions, and verification details.
+
+## Testing
+
+The project uses Vitest for automated cost-engine unit tests.
+
+Current test suite: 8 passing tests.
+
+Run:
+
+```bash
+npm test
+```
 
 ## Security
 
-- Environment variables are used for sensitive configuration.
-- Secret database credentials must never be committed to GitHub.
-- `.env.local` is excluded from version control.
+- Server-side environment variables protect API credentials.
+- Public reports exclude lead contact information.
+- API inputs are validated.
+- Rate limiting and daily AI budget reservations are implemented.
+- `.env.local` must remain outside version control.
 
-## Project Goal
+## Important Limitations
 
-The goal of TokenWise is to build a practical LLM cost optimization platform that helps organizations make informed decisions about model selection, caching, batching and workload routing.
+- Pricing can change and must be reverified.
+- Recommendations do not guarantee equivalent model quality.
+- Actual caching and batch savings depend on provider eligibility.
+- The Meterline 20% commitment discount is an assumption, not a confirmed offer.
+- Production email delivery requires an appropriately verified sender domain.
+- AI budget reservations are estimated rather than measured from final provider invoices.
 
----
+## Project Status
 
-**Project:** TokenWise – LLM Cost Optimizer  
-**Status:** In Development
+Core application, cost engine, AI intake, report persistence, public reports, lead capture, and automated cost-engine tests have been implemented.
+
+Deployment and production verification are separate release steps.
