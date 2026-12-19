@@ -136,6 +136,8 @@ export default function ResultsPage() {
 
     if (savedResults) {
       try {
+        // Restore persisted results after the component mounts.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setResults(JSON.parse(savedResults));
       } catch {
         console.error("Unable to read saved results.");
@@ -184,79 +186,6 @@ export default function ResultsPage() {
     } finally {
       setIsSubmitting(false);
     }
-  }
-
-  function LeadFields({
-    simple = false,
-  }: {
-    simple?: boolean;
-  }) {
-    return (
-      <div className="mt-6 max-w-xl space-y-4">
-        <input
-          type="email"
-          required
-          placeholder="Your email address"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-white"
-        />
-
-        {!simple && (
-          <>
-            <input
-              placeholder="Company name (optional)"
-              value={companyName}
-              onChange={(e) => setCompanyName(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-white"
-            />
-
-            <input
-              placeholder="Your role (optional)"
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-white"
-            />
-
-            <select
-              value={spendBand}
-              onChange={(e) => setSpendBand(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 p-3 text-white"
-            >
-              <option value="">
-                Monthly AI spend (optional)
-              </option>
-              <option value="Under $1,000">Under $1,000</option>
-              <option value="$1,000 - $5,000">
-                $1,000 - $5,000
-              </option>
-              <option value="$5,000 - $10,000">
-                $5,000 - $10,000
-              </option>
-              <option value="Above $10,000">
-                Above $10,000
-              </option>
-            </select>
-          </>
-        )}
-
-        <button
-          onClick={() =>
-            handleLeadSubmit(
-              simple ? "price_alert" : "meterline_contact"
-            )
-          }
-          disabled={isSubmitting}
-          className="rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
-        >
-          {isSubmitting
-            ? "Submitting..."
-            : simple
-              ? "Sign Up for Price Alerts"
-              : "Contact Meterline"}
-        </button>
-      </div>
-    );
   }
 
   if (!results) {
@@ -451,7 +380,7 @@ export default function ResultsPage() {
             </div>
 
             <p className="mt-3 text-xs leading-5 text-slate-500">
-              Meterline's 20% committed-use discount is an illustrative
+              Meterline&apos;s 20% committed-use discount is an illustrative
               assumption, not a guaranteed contract rate. Actual savings
               depend on eligibility, usage, provider pricing and workload
               performance. Model alternatives are price-based estimates,

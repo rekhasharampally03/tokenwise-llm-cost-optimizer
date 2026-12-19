@@ -58,6 +58,9 @@ export default function WorkloadsPage() {
       try {
         const parsed = JSON.parse(saved);
 
+        // Restore saved workloads from browser localStorage after mount.
+        // This is an intentional one-time hydration update.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setWorkloads(
           parsed.map((workload: Workload) => ({
             ...workload,
@@ -274,9 +277,9 @@ if (unsupportedWorkload) {
         </h1>
 
         <p className="mt-2 text-slate-400">
-          Tell us how your application uses AI. We'll analyze
-          your workloads and find opportunities to reduce costs.
-        </p>
+  Tell us how your application uses AI. We&apos;ll analyze
+  your workloads and find opportunities to reduce costs.
+</p>
         <section className="mt-8 rounded-2xl border border-blue-500/30 bg-slate-900 p-6">
   <h2 className="text-xl font-semibold">
     Describe Your AI Usage

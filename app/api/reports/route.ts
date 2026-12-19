@@ -10,8 +10,6 @@ export async function POST(request: Request) {
       currentMonthlyCost,
       optimizedMonthlyCost,
       totalMonthlySavings,
-      breakdown,
-      optimizedBreakdown,
       workloads,
     } = body;
 
@@ -66,4 +64,3 @@ export async function POST(request: Request) {
     );
   }
 }
-

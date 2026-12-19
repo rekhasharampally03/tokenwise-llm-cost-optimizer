@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabase } from "../../../lib/supabase/server";
-import { randomUUID } from "crypto";
+
 
 export async function GET() {
   const { error } = await supabase
