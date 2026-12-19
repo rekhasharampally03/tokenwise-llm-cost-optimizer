@@ -1,3 +1,6 @@
+
+import Link from "next/link";
+
 export default function Home() {
   return (
     <main className="min-h-screen bg-slate-950 text-white">
@@ -5,9 +8,13 @@ export default function Home() {
         <h1 className="text-2xl font-bold text-blue-400">
           TokenWise
         </h1>
-        <button className="rounded-lg bg-blue-600 px-5 py-2">
+
+        <Link
+          href="/workloads"
+          className="rounded-lg bg-blue-600 px-5 py-2 hover:bg-blue-500 transition"
+        >
           Get Started
-        </button>
+        </Link>
       </nav>
 
       <section className="mx-auto max-w-4xl px-6 py-32 text-center">
@@ -27,9 +34,12 @@ export default function Home() {
           and reduce your monthly LLM spending without sacrificing quality.
         </p>
 
-        <button className="mt-10 rounded-lg bg-blue-600 px-8 py-4 font-semibold hover:bg-blue-500">
+        <Link
+          href="/workloads"
+          className="mt-10 inline-block rounded-lg bg-blue-600 px-8 py-4 font-semibold hover:bg-blue-500 transition"
+        >
           Optimize My AI Costs →
-        </button>
+        </Link>
       </section>
     </main>
   );
