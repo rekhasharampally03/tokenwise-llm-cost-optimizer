@@ -46,7 +46,7 @@ TokenWise addresses this problem by providing workload-based cost analysis and e
 ![TokenWise Dashboard](public/screenshots/dashboard.png)
 
 ### Cost Analysis
-![TokenWise Cost Analysis](public/screenshots/results.png)
+![TokenWise Results](public/screenshots/results.png)
 
 ### Public Report
 ![TokenWise Public Report](public/screenshots/report.png)
