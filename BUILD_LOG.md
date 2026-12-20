@@ -60,4 +60,19 @@
 
 **Tomorrow:** Complete the remaining assignment documentation, review all deliverables, and perform a final repository and deployment check.
 
-##
+## Day 6 — 2026-12-20
+
+**Hours worked:** 1 hour
+
+**Shipped today:**
+- Added three application screenshots to the repository.
+- Recorded and uploaded the project demo video to Google Drive.
+- Added the demo video link to README.md.
+- Verified that all three screenshots and the demo video link are accessible from GitHub.
+- Completed the final documentation and submission checks.
+
+**Learned:** How to prepare project screenshots and a demonstration video for a professional GitHub project submission.
+
+**Stuck on:** No major technical blockers. Customer discovery interviews remain incomplete due to time and contact constraints.
+
+**Tomorrow:** Review the final submission and address any remaining documentation requirements.
