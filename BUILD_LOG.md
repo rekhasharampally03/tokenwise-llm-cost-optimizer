@@ -1,43 +1,63 @@
+# BUILD_LOG.md
 
-## Day 3 – December 17–18, 2026
+## Day 1 — 2026-12-15
 
-### Work Completed
+**Hours worked:** 2
 
-- Implemented natural-language workload extraction using Google Gemini.
-- Added Zod schema validation for extracted workload data.
-- Added manual fallback for AI extraction.
-- Expanded the model pricing catalogue.
-- Implemented model downgrade and routing recommendations.
-- Added prompt caching and batch processing cost estimates.
-- Implemented the assumed 20% Meterline commitment discount.
-- Developed optimization breakdown and savings visualizations.
-- Integrated Supabase report persistence.
-- Implemented unique public report URLs.
-- Added public report data retrieval.
-- Implemented lead capture and Supabase storage.
-- Integrated Resend email confirmation.
-- Added API rate limiting.
-- Added estimated daily AI usage budget reservations.
-- Implemented dynamic Open Graph image generation and report metadata.
-- Added eight automated cost-engine unit tests using Vitest.
-- Verified all eight unit tests pass.
-- Verified successful Next.js production build.
+**Shipped today:** Set up the Next.js and TypeScript project, configured Tailwind CSS, created the initial landing page, and published the initial project repository on GitHub.
 
-### Current Status
+**Learned:** Learned the project structure, Next.js App Router basics, and how the application is organized.
 
-The core TokenWise MVP features have been implemented.
+**Stuck on:** Supabase maintenance temporarily blocked database integration.
 
-Unit tests and production build have passed locally.
+**Tomorrow:** Build the workload input form, define workload data structures, and implement initial data persistence.
 
-### Remaining Work
+## Day 2 — 2026-12-16
 
-- Review and finalize project documentation.
-- Push the latest changes to GitHub.
-- Configure Vercel environment variables.
-- Deploy the application.
-- Verify all features in the production environment.
-- Test public report sharing and production email delivery.
+**Hours worked:** 2.5
 
-### Development Time
+**Shipped today:** Developed the workload input interface, support for multiple workloads, provider and model selection, workload configuration, local storage, the deterministic cost calculation engine, and the initial results dashboard. Started Supabase integration.
 
-Record actual development hours before submission. Do not estimate or invent hours.
+**Learned:** Learned how to structure workload data, calculate token-based costs, and connect frontend state with persistent storage.
+
+**Stuck on:** Worked through Google Fonts loading, Supabase connectivity and permissions, and local storage persistence issues.
+
+**Tomorrow:** Expand model recommendations and implement optimization features such as caching, batch processing, and model routing.
+
+## Day 3 — 2026-12-17
+
+**Hours worked:** 2.5
+
+**Shipped today:** Expanded the model pricing catalogue and implemented model downgrade recommendations, model routing, prompt caching estimates, batch processing estimates, the assumed 20% Meterline commitment discount, and optimization savings visualizations.
+
+**Learned:** Learned how different optimization strategies affect estimated LLM costs and why pricing assumptions must be handled carefully.
+
+**Stuck on:** Handling changing model prices and ensuring optimization savings were calculated consistently without double-counting.
+
+**Tomorrow:** Implement AI-assisted workload intake and complete report persistence and sharing.
+
+## Day 4 — 2026-12-18
+
+**Hours worked:** 2.5
+
+**Shipped today:** Implemented Gemini-based natural-language workload extraction with Zod validation and manual fallback. Added Supabase report persistence, unique public report URLs, public report retrieval, lead capture, Resend email confirmation, API rate limiting, estimated daily AI usage budget reservations, and dynamic Open Graph report images. Added eight automated cost-engine tests.
+
+**Learned:** Learned how to combine AI-assisted extraction with schema validation and deterministic calculations, and how to build shareable reports with backend persistence.
+
+**Stuck on:** Ensuring AI-extracted data matched the supported workload and model catalogue, and integrating the reporting and email flows.
+
+**Tomorrow:** Validate the application, fix code-quality issues, review documentation, and verify deployment and CI.
+
+## Day 5 — 2026-12-19
+
+**Hours worked:** 2.5
+
+**Shipped today:** Fixed lint issues in the results, workloads, and reports API files. Verified linting, TypeScript checks, all eight cost-engine tests, and the production build. Updated Node.js to resolve a local build-process crash and confirmed the latest GitHub Actions workflow passed.
+
+**Learned:** Learned the importance of validating code through independent lint, type-check, test, build, and CI steps.
+
+**Stuck on:** Resolved a local Node.js build-process issue and addressed unused-variable warnings during lint cleanup.
+
+**Tomorrow:** Complete the remaining assignment documentation, review all deliverables, and perform a final repository and deployment check.
+
+##

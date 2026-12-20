@@ -1,42 +1,61 @@
-
-# TokenWise – Testing Documentation
+# TESTS.md
 
 ## 1. Testing Overview
 
-TokenWise uses manual functional testing, automated unit testing, and production-build verification.
+TokenWise uses automated unit testing, manual functional verification, and production-build verification.
 
-Automated unit tests are implemented using Vitest.
+Automated unit tests use Vitest 3.2.7. The test suite covers deterministic cost calculations, optimization logic, and AI-generated workload output validation.
 
 ## 2. Automated Test Setup
 
-Testing framework: Vitest 3.2.7
+- **Testing framework:** Vitest 3.2.7
+- **Test directory:** `tests/`
+- **Test files:**
+  - `tests/cost-engine.test.ts`
+  - `tests/intake-schema.test.ts`
 
-Test location:
-
-`tests/cost-engine.test.ts`
-
-Run all unit tests:
+Run all automated tests:
 
 ```bash
 npm test
 ```
 
-## 3. Automated Test Cases
+## 3. Cost-Engine Test Cases
 
-| Test | Description | Expected Result |
+File: `tests/cost-engine.test.ts`
+
+| Test ID | Test Description | Expected Result |
 |---|---|---|
-| TC-01 | Input and output token cost calculation | Correct calculated costs |
-| TC-02 | No caching or batch optimization | No optimization savings |
-| TC-03 | Prompt caching | Savings when supported by pricing |
-| TC-04 | Batch processing | Savings when supported by pricing |
-| TC-05 | Frontier-quality workload | No model downgrade recommendation |
-| TC-06 | Meterline commitment discount | 20% of post-optimization cost |
-| TC-07 | Savings consistency | Total savings match optimization levers |
-| TC-08 | Empty workload list | Zero costs and savings |
+| TC-01 | Calculate input and output token costs | Correct token-based cost calculation |
+| TC-02 | Calculate costs with caching and batch processing disabled | No optimization savings |
+| TC-03 | Calculate prompt caching savings | Correct savings when caching is supported |
+| TC-04 | Calculate batch processing savings | Correct savings when batch processing is supported |
+| TC-05 | Evaluate a frontier-quality workload | No inappropriate model downgrade recommendation |
+| TC-06 | Apply the Meterline commitment discount | 20% discount applied to post-optimization cost |
+| TC-07 | Verify savings consistency across optimization levers | Savings are consistent and not double-counted |
+| TC-08 | Handle an empty workload list | Zero costs and savings |
 
-## 4. Latest Automated Test Results
+## 4. LLM Output-Validation Test Cases
 
-Test execution date: December 18, 2026
+File: `tests/intake-schema.test.ts`
+
+These tests validate structured workload data using the Zod schema shared by the AI intake API.
+
+| Test ID | Test Description | Expected Result |
+|---|---|---|
+| TC-09 | Accept valid structured workload output | Validation succeeds |
+| TC-10 | Reject an unsupported provider | Validation fails |
+| TC-11 | Reject an invalid quality value | Validation fails |
+| TC-12 | Reject zero or negative usage values | Validation fails |
+| TC-13 | Reject caching percentages above 100 | Validation fails |
+| TC-14 | Reject an empty workload list | Validation fails |
+| TC-15 | Reject more than ten workloads | Validation fails |
+
+These are schema-validation unit tests. They do not make live Gemini API calls.
+
+## 5. Latest Automated Test Results
+
+**Test execution date:** December 19, 2026
 
 Command:
 
@@ -44,31 +63,36 @@ Command:
 npm test
 ```
 
-Result:
+Results:
 
-- Test files: 1 passed
-- Tests: 8 passed
-- Tests failed: 0
-- Duration: approximately 514 ms
+- Test files: 2 passed
+- Total tests: 15 passed
+- Failed tests: 0
+- Test framework: Vitest 3.2.7
+- Execution time: Approximately 1.21 seconds
 
-All eight cost-engine unit tests passed.
+All 15 automated unit tests passed.
 
-## 5. Production Build Verification
+## 6. Code Quality and Production Build Verification
 
-Command:
+The following commands completed successfully:
 
 ```bash
+npm run lint
+npx tsc --noEmit
 npm run build
 ```
 
-Result:
+Verification results:
 
-- Next.js compilation successful.
-- TypeScript validation successful.
-- Static page generation successful.
+- ESLint completed without errors or warnings.
+- Standalone TypeScript validation completed successfully.
+- Next.js production compilation succeeded.
+- TypeScript validation during the production build succeeded.
+- Static page generation completed successfully.
 - Production build completed successfully.
 
-The following application routes were included in the build:
+Routes included in the production build:
 
 - `/`
 - `/workloads`
@@ -81,28 +105,28 @@ The following application routes were included in the build:
 - `/report/[publicId]`
 - `/report/[publicId]/opengraph-image`
 
-## 6. Manual Functional Verification
+## 7. Manual Functional Verification
 
-The following features have been exercised during development:
+The following features were exercised during development:
 
 | Feature | Verification |
 |---|---|
 | Landing page | Loaded successfully |
 | Workload input | Implemented and exercised |
-| Multiple workloads | Implemented |
-| Local persistence | Implemented |
-| AI workload extraction | Tested successfully |
+| Multiple workloads | Exercised |
+| Local persistence | Exercised |
+| AI workload extraction | Tested during development |
 | Supabase health check | Connected successfully |
 | Report persistence | Report row saved |
 | Public report | Opened in an incognito session |
 | Lead capture | Submission tested |
 | Email confirmation | Receipt confirmed during testing |
-| Dynamic report metadata | Production build successful |
-| Dynamic OG image route | Production build successful |
+| Dynamic report metadata | Included in successful production build |
+| Dynamic Open Graph image route | Included in successful production build |
 
-These checks are development verification, not a substitute for full production acceptance testing.
+These checks represent development verification and do not replace complete production acceptance testing.
 
-## 7. Known Testing Gaps
+## 8. Known Testing Gaps
 
 The following require further verification:
 
@@ -110,16 +134,16 @@ The following require further verification:
 - Concurrent rate-limit testing.
 - Actual Gemini daily billing measurement.
 - Production email delivery to arbitrary recipients.
-- Production Open Graph preview in social platforms.
-- Public report behavior under invalid identifiers.
+- Production Open Graph previews on social platforms.
+- Public report behavior with invalid identifiers.
 - End-to-end browser testing.
-- Deployment and production environment verification.
+- Deployment and production acceptance testing.
 
-## 8. Future Testing Improvements
+## 9. Future Testing Improvements
 
 - Add API integration tests.
 - Add database integration tests.
 - Add end-to-end browser tests.
-- Add validation boundary tests.
+- Add additional validation boundary tests.
 - Add performance and load testing.
 - Add production monitoring.
