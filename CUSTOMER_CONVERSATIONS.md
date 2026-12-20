@@ -1,44 +1,11 @@
 # Customer Conversations
 
-## Purpose
+## Interview Status
 
-This document tracks customer discovery and feedback for TokenWise.
+I was unable to conduct the three required customer conversations within the assignment timeline.
 
-## Current Status
+I understand that these conversations were intended to validate the problem, understand real LLM API spending patterns, and gather feedback from developers, founders, or engineering leads who pay for LLM APIs.
 
-No verified customer interviews or customer feedback sessions
-are recorded yet.
+I have not included fabricated interviews, names, spending figures, or direct quotes. The product decisions and assumptions documented in this project are based on my own research, implementation experience, and publicly available pricing information.
 
-No fabricated conversations or testimonials are included.
-
-## Interview Questions
-
-The following questions can be used during future discovery:
-
-1. Which LLM providers do you currently use?
-2. How do you monitor your monthly LLM spending?
-3. Do you know which workloads contribute most to your costs?
-4. Have you tried switching to smaller models?
-5. Do you use prompt caching or batch processing?
-6. How do you evaluate model quality before switching?
-7. Would a workload-based cost comparison be useful?
-8. What information would make you trust the recommendations?
-
-## Feedback Template
-
-For each future conversation, record:
-
-- Date:
-- Participant role:
-- Company type:
-- Current LLM providers:
-- Main cost-related problem:
-- Existing optimization methods:
-- Feedback about TokenWise:
-- Requested improvements:
-- Follow-up actions:
-
-## Privacy
-
-Do not include personal contact details or confidential company
-information in this public repository.
+**Limitation:** Customer discovery remains incomplete. The target user assumptions, willingness to pay, and product-market fit hypotheses have not yet been validated through direct customer interviews.

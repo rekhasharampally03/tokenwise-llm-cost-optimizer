@@ -39,31 +39,22 @@ TokenWise addresses this problem by providing workload-based cost analysis and e
 
 ## Screenshots
 
-Add at least three screenshots of the actual deployed application.
 
-Save the images in `public/screenshots/` and update the paths below if your filenames differ.
+## Screenshots
 
-| Screenshot | File |
-|---|---|
-| Main application / workload dashboard | `public/screenshots/dashboard.png` |
-| Cost analysis and optimization results | `public/screenshots/results.png` |
-| Public report page | `public/screenshots/report.png` |
-
+### Dashboard
 ![TokenWise Dashboard](public/screenshots/dashboard.png)
 
+### Cost Analysis
 ![TokenWise Cost Analysis](public/screenshots/results.png)
 
+### Public Report
 ![TokenWise Public Report](public/screenshots/report.png)
 
 ## Demo Video
 
-**Demo Video:** [Add your recorded demo video link here]
-
-The demonstration should cover:
-1. Entering workload information manually or through AI intake.
-2. Running cost analysis.
-3. Reviewing optimization recommendations.
-4. Saving and opening a public report.
+**Demo Video:** 
+https://drive.google.com/file/d/1C4OIcCgDhrkw2GIi8oS0MNiKyeHRyU81/view?usp=sharing
 
 ## Technology Stack
 
